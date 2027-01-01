@@ -86,6 +86,33 @@ def fuel_l_per_100km(v, kmh):
     return engine_w / eff / energy / s * 1e5
 
 
+def cruise_gear(v, kmh, min_rpm=1300):
+    """Tallest gear that keeps the engine above min_rpm at this speed: (gear, rpm)."""
+    gears = parse_gears(v["gears"])
+    s = kmh / 3.6
+    for i in range(len(gears), 0, -1):
+        rpm = s / v["wheel_r_m"] * gears[i - 1] * v["final_drive"] * 30 / np.pi
+        if rpm >= min_rpm or i == 1:
+            return i, rpm
+    return 1, 0.0
+
+
+def predict(v):
+    """Idle rpm and the most efficient city/highway cruise points for this car."""
+    idle = 650 + 40 * v["engine_l"] + 12 * (v["cylinders"] - 4)
+    out = {"Idle (rpm)": int(min(max(idle, 600), 1000) // 10 * 10)}
+    for label, lo, hi in (("City", 30, 70), ("Highway", 80, 120)):
+        speed = float(min(np.arange(lo, hi + 1, 2), key=lambda s: fuel_l_per_100km(v, s)))
+        gear, rpm = cruise_gear(v, speed)
+        out[f"{label} cruise (km/h)"] = speed
+        out[f"{label} gear"] = gear
+        out[f"{label} rpm"] = int(rpm // 50 * 50)
+        out[f"{label} economy (km/L)"] = round(100 / fuel_l_per_100km(v, speed), 1)
+    out["Response rpm"] = round((v["torque_rpm"] + v["power_rpm"]) / 2, -2)
+    out["Shift rpm"] = round(min(v["power_rpm"] + 400, v["redline"]), -2)
+    return out
+
+
 def analyse(v, cruise_kmh, km_year, price):
     res, log = simulate(v)
     litres = fuel_l_per_100km(v, cruise_kmh)
