@@ -13,20 +13,20 @@
 ## Visual design & UX direction
 
 - Dark theme with gradient header, accent underline, darker sidebar, rounded metric cards, styled tabs and buttons.
-- Prefer form-driven workflows: presets (Hatchback, Sedan, SUV, example cars) load all specs into editable form fields (fields need stable keys) rather than auto-inserting into charts.
-- Use tabs to organize sections (e.g., comparison vs. Predictions); charts to visualize economy-vs-speed sweet spots.
+- Prefer form-driven workflows: presets (Hatchback, Sedan, SUV, example cars) load all specs into editable form fields (stable field keys) rather than auto-inserting into charts.
+- Tabs organize sections (comparison vs. Predictions); charts visualize economy-vs-speed sweet spots.
 
 ## Decisions, constraints & rationale
 
 - Gear count options: 4–8, each prefilled with realistic ratio sets, user-overridable under "Advanced".
-- Car comparison redesigned: preset loader + editable specs before saving; saved cars persist across reloads (client/session-side persistence).
-- Predictions tab shows recommended idle speed, most efficient city/highway cruising speeds with gear + rpm, economy at those points, and rpm range for best response; physics helpers live in a separate module.
-- Sandbox lacks Python packages; validation done via syntax checks and code review, not live runs.
+- Comparison redesign: preset loader + editable specs before saving; saved cars persist across reloads.
+- Predictions tab: recommended idle speed, most efficient city/highway cruising speeds with gear + rpm, economy at those points, rpm range for best response; physics helpers in a separate module.
+- Environment: Python packages (Streamlit etc.) initially missing; now installed — the sandbox CAN run the app live. Validation should use real runs (server start + sample analyses), not just syntax checks.
+- Baseline sanity values from a live run: sample sedan ≈ 9.1 s 0–100, ≈ 22.5 km/L; gear counts 4, 7, 8 verified end to end.
 - Per rules, `.bolt/prompt` (when present) governs global instructions; no sensitive credentials stored here.
 
 ## Open questions & assumptions
 
-- Assumed realistic default ratios per gear count are acceptable starting points.
-- Prediction accuracy (idle speed, optimal rpm/speeds) not validated against real-world data — model-based estimates only.
+- Prediction accuracy (idle speed, optimal rpm/speeds) is model-based, not validated against real-world data.
 - Persistence mechanism for saved cars may need confirmation (session vs. file storage).
-</arg_value>
+- Assumed realistic default ratios per gear count are acceptable starting points.
